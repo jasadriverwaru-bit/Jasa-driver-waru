@@ -13,7 +13,7 @@ button.secondary{background:#e7edf7;color:#17345f}button.danger{background:#a52b
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}
 textarea{min-height:75px}.muted{color:#667085;font-size:13px}.hidden{display:none}.status{display:inline-block;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:700;background:#fff0cf;color:#815500}.confirmed{background:#d9f7e6;color:#12633a}.rejected,.cancelled{background:#ffe0e2;color:#91202c}
-.booking{border:1px solid #e1e7f0;border-radius:12px;padding:13px;margin:10px 0}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-day{min-height:78px;border:1px solid #e1e7f0;border-radius:9px;padding:5px;background:#fff;font-size:12px;overflow:hidden;min-width:0}.cal-day.today{border:2px solid #174a96;background:#f5f9ff}.cal-day.blank{background:#f7f8fb}.cal-event{display:block;border-radius:5px;padding:4px 3px;margin-top:4px;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cal-event.pending{background:#fff0cf;color:#815500}.cal-event.confirmed{background:#d9f7e6;color:#12633a}.cal-event.rejected{background:#ffe0e2;color:#91202c}.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:8px 0}.cal-legend span:before{content:' ';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:#bbb}.cal-legend .lp:before{background:#e9b949}.cal-legend .lc:before{background:#36a269}.cal-legend .lr:before{background:#d95b65}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.booking{border:1px solid #e1e7f0;border-radius:12px;padding:13px;margin:10px 0}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-day{min-height:78px;border:1px solid #e1e7f0;border-radius:9px;padding:5px;background:#fff;font-size:12px;overflow:hidden;min-width:0}.cal-day.today{border:2px solid #174a96;background:#f5f9ff}.cal-day.blank{background:#f7f8fb}.cal-event{display:block;border-radius:5px;padding:4px 3px;margin-top:4px;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cal-event.pending{background:#fff0cf;color:#815500}.cal-event.confirmed{background:#d9f7e6;color:#12633a}.cal-event.rejected,.cal-event.cancelled{background:#ffe0e2;color:#91202c}.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:8px 0}.cal-legend span:before{content:' ';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:#bbb}.cal-legend .lp:before{background:#e9b949}.cal-legend .lc:before{background:#36a269}.cal-legend .lr:before{background:#d95b65}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 h2{font-size:18px;margin:0 0 8px}.notice{padding:12px;border-radius:10px;background:#eef5ff;color:#214c86;font-size:13px;margin:10px 0}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:12px}header{padding:20px 14px 25px}.brand{gap:11px}.brand-mark{width:68px;height:54px}.brand-name{font-size:22px;letter-spacing:.7px}.brand-tagline{font-size:11px}.card{padding:14px}.calendar{gap:3px}.cal-day{min-height:66px;padding:4px;border-radius:7px;font-size:11px}.cal-event{font-size:9px;padding:3px 2px;margin-top:3px}.calendar-head button{padding:9px 10px}.calendar-head strong{font-size:14px}.cal-legend{gap:8px;font-size:11px}}
 </style>
@@ -34,7 +34,7 @@ h2{font-size:18px;margin:0 0 8px}.notice{padding:12px;border-radius:10px;backgro
 </form></section>
 <section id="adminPanel" class="card hidden"><h2>Login Admin</h2><p class="muted">Masuk menggunakan akun admin yang dibuat di Supabase.</p>
 <form id="loginForm"><label>Email admin</label><input id="email" type="email" required value="jasadriverwaru@gmail.com"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><p><button type="submit">Masuk</button></p></form>
-<div id="adminArea" class="hidden"><div class="row"><h2>Dashboard Admin</h2><button id="logout" class="secondary">Keluar</button></div><div class="calendar-head"><button id="prevMonth" class="secondary">‹ Bulan lalu</button><strong id="calendarTitle"></strong><button id="nextMonth" class="secondary">Bulan depan ›</button></div><div class="cal-legend"><span class="lp">Menunggu</span><span class="lc">Dikonfirmasi</span><span class="lr">Ditolak</span></div><div class="calendar" id="calendar"></div><div class="row" style="margin-top:22px"><h2>Daftar Booking</h2><button id="refresh" class="secondary">Muat ulang</button></div><div id="bookings"></div></div><div id="adminMessage" class="notice hidden"></div>
+<div id="adminArea" class="hidden"><div class="row"><h2>Dashboard Admin</h2><button id="logout" class="secondary">Keluar</button></div><div class="calendar-head"><button id="prevMonth" class="secondary">‹ Bulan lalu</button><strong id="calendarTitle"></strong><button id="nextMonth" class="secondary">Bulan depan ›</button></div><div class="cal-legend"><span class="lp">Menunggu</span><span class="lc">Dikonfirmasi</span><span class="lr">Ditolak / Dibatalkan</span></div><div class="calendar" id="calendar"></div><div class="row" style="margin-top:22px"><h2>Daftar Booking</h2><button id="refresh" class="secondary">Muat ulang</button></div><div id="bookings"></div></div><div id="adminMessage" class="notice hidden"></div>
 </section>
 <footer class="muted" style="text-align:center;padding:18px">Jasa Driver Waru · Booking menunggu konfirmasi admin.</footer>
 </main>
@@ -76,12 +76,32 @@ async function loadBookings(){
   const el=document.createElement('div');el.className='booking';
   const status=b.status==='confirmed'?'Dikonfirmasi':b.status==='pending'?'Menunggu':b.status==='rejected'?'Ditolak':'Dibatalkan';
   el.innerHTML=`<div class="row"><strong>${escapeHtml(b.customer_name)}</strong><span class="status ${b.status}">${status}</span></div><p>${escapeHtml(b.destination)} · ${escapeHtml(b.booking_date)} s/d ${escapeHtml(b.end_date||b.booking_date)} · Jemput ${escapeHtml(b.pickup_time||'-')}</p><p class="muted">${b.service_type==='driver_only'?'Driver saja':'Driver + mobil'} · ${escapeHtml(b.customer_phone)} · ${b.passenger_count} penumpang</p><p class="muted">${escapeHtml(b.requested_vehicle||'')}</p><p>${escapeHtml(b.notes||'')}</p>`;
+  const actions=document.createElement('div');actions.className='row';actions.style.marginTop='10px';
   if(b.status==='pending'){
    const yes=document.createElement('button');yes.textContent='Konfirmasi / Kunci jadwal';yes.onclick=()=>updateStatus(b.id,'confirmed');
-   const no=document.createElement('button');no.textContent='Tolak';no.className='danger';no.style.marginLeft='8px';no.onclick=()=>updateStatus(b.id,'rejected');el.append(yes,no);
+   const no=document.createElement('button');no.textContent='Tolak';no.className='danger';no.onclick=()=>updateStatus(b.id,'rejected');actions.append(yes,no);
   }
+  if(b.status==='pending'||b.status==='confirmed'){
+   const res=document.createElement('button');res.textContent='Reschedule';res.className='secondary';res.onclick=()=>rescheduleBooking(b);
+   const cancel=document.createElement('button');cancel.textContent='Batalkan jadwal';cancel.className='danger';cancel.onclick=()=>{if(confirm('Batalkan jadwal '+b.customer_name+'? Jadwal akan dilepas dari kalender.'))updateStatus(b.id,'cancelled')};actions.append(res,cancel);
+  }
+  if(actions.children.length)el.append(actions);
   $('bookings').append(el);
  }
+}
+async function rescheduleBooking(b){
+ const start=prompt('Tanggal mulai baru (YYYY-MM-DD):',b.booking_date);if(start===null)return;
+ const end=prompt('Tanggal selesai baru (YYYY-MM-DD):',b.end_date||b.booking_date);if(end===null)return;
+ const time=prompt('Jam penjemputan baru (HH:MM):',String(b.pickup_time||'').slice(0,5));if(time===null)return;
+ const validDate=v=>/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00'));
+ if(!validDate(start)||!validDate(end)||end<start||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)){alert('Tanggal atau jam tidak valid. Gunakan format tanggal YYYY-MM-DD dan jam HH:MM.');return}
+ if(b.status==='confirmed'){
+  const clash=allBookings.find(x=>String(x.id)!==String(b.id)&&x.status==='confirmed'&&x.booking_date<=end&&(x.end_date||x.booking_date)>=start);
+  if(clash){alert('Jadwal baru bentrok dengan booking terkonfirmasi milik '+clash.customer_name+'.');return}
+ }
+ const {error}=await db.from('bookings').update({booking_date:start,end_date:end,pickup_time:time}).eq('id',b.id);
+ if(error){alert('Gagal mengubah jadwal: '+error.message);return}
+ alert('Jadwal berhasil diubah. Hubungi pelanggan untuk mengabarkan jadwal baru.');loadBookings();
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function updateStatus(id,status){
