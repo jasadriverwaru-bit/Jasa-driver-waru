@@ -13,7 +13,7 @@ button.secondary{background:#e7edf7;color:#17345f}button.danger{background:#a52b
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}
 textarea{min-height:75px}.muted{color:#667085;font-size:13px}.hidden{display:none}.status{display:inline-block;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:700;background:#fff0cf;color:#815500}.confirmed{background:#d9f7e6;color:#12633a}.rejected,.cancelled{background:#ffe0e2;color:#91202c}
-.booking{border:1px solid #e1e7f0;border-radius:12px;padding:13px;margin:10px 0}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.booking{border:1px solid #e1e7f0;border-radius:12px;padding:13px;margin:10px 0}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-day{min-height:76px;border:1px solid #e1e7f0;border-radius:8px;padding:5px;background:#fff;font-size:12px;overflow:hidden}.cal-day.today{border:2px solid #174a96}.cal-day.blank{background:#f7f8fb}.cal-event{display:block;border-radius:5px;padding:3px;margin-top:4px;font-size:10px;line-height:1.2;overflow-wrap:anywhere}.cal-event.pending{background:#fff0cf;color:#815500}.cal-event.confirmed{background:#d9f7e6;color:#12633a}.cal-event.rejected{background:#ffe0e2;color:#91202c}.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:8px 0}.cal-legend span:before{content:' ';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:#bbb}.cal-legend .lp:before{background:#e9b949}.cal-legend .lc:before{background:#36a269}.cal-legend .lr:before{background:#d95b65}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 h2{font-size:18px;margin:0 0 8px}.notice{padding:12px;border-radius:10px;background:#eef5ff;color:#214c86;font-size:13px;margin:10px 0}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:12px}header{padding:18px 14px}}
 </style>
@@ -34,7 +34,7 @@ h2{font-size:18px;margin:0 0 8px}.notice{padding:12px;border-radius:10px;backgro
 </form></section>
 <section id="adminPanel" class="card hidden"><h2>Login Admin</h2><p class="muted">Masuk menggunakan akun admin yang dibuat di Supabase.</p>
 <form id="loginForm"><label>Email admin</label><input id="email" type="email" required value="jasadriverwaru@gmail.com"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><p><button type="submit">Masuk</button></p></form>
-<div id="adminArea" class="hidden"><div class="row"><h2>Daftar Booking</h2><button id="logout" class="secondary">Keluar</button></div><button id="refresh" class="secondary">Muat ulang</button><div id="bookings"></div></div><div id="adminMessage" class="notice hidden"></div>
+<div id="adminArea" class="hidden"><div class="row"><h2>Dashboard Admin</h2><button id="logout" class="secondary">Keluar</button></div><div class="calendar-head"><button id="prevMonth" class="secondary">‹ Bulan lalu</button><strong id="calendarTitle"></strong><button id="nextMonth" class="secondary">Bulan depan ›</button></div><div class="cal-legend"><span class="lp">Menunggu</span><span class="lc">Dikonfirmasi</span><span class="lr">Ditolak</span></div><div class="calendar" id="calendar"></div><div class="row" style="margin-top:22px"><h2>Daftar Booking</h2><button id="refresh" class="secondary">Muat ulang</button></div><div id="bookings"></div></div><div id="adminMessage" class="notice hidden"></div>
 </section>
 <footer class="muted" style="text-align:center;padding:18px">Jasa Driver Waru · Booking menunggu konfirmasi admin.</footer>
 </main>
@@ -57,10 +57,20 @@ $('bookingForm').onsubmit=async e=>{
  if(error){showMsg('bookingMessage','Belum berhasil mengirim booking: '+error.message);return}
  $('bookingForm').reset();$('service').onchange();showMsg('bookingMessage','Permintaan berhasil dikirim. Admin akan menghubungi Anda untuk konfirmasi.');
 };
+let allBookings=[];let calendarMonth=new Date();calendarMonth.setDate(1);
+function renderCalendar(){
+ const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();$('calendarTitle').textContent=calendarMonth.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();$('calendar').innerHTML='';
+ ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach(d=>{const h=document.createElement('div');h.style.textAlign='center';h.style.fontWeight='700';h.textContent=d;$('calendar').append(h)});
+ for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.className='cal-day blank';$('calendar').append(blank)}
+ const today=new Date();
+ for(let day=1;day<=days;day++){const cell=document.createElement('div');cell.className='cal-day';if(year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate())cell.classList.add('today');const num=document.createElement('strong');num.textContent=day;cell.append(num);const key=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  allBookings.filter(b=>b.booking_date<=key&&(b.end_date||b.booking_date)>=key).forEach(b=>{const ev=document.createElement('span');ev.className='cal-event '+(b.status||'pending');ev.textContent=(b.pickup_time?b.pickup_time+' ':'')+b.customer_name;ev.title=b.destination+' · '+b.status;cell.append(ev)});$('calendar').append(cell)}
+}
 async function loadBookings(){
  const {data,error}=await db.from('bookings').select('*').order('booking_date',{ascending:true});
  if(error){showMsg('adminMessage','Gagal memuat booking: '+error.message);return}
- $('bookings').innerHTML='';
+ allBookings=data||[];renderCalendar();$('bookings').innerHTML='';
  if(!data.length){$('bookings').textContent='Belum ada booking.';return}
  for(const b of data){
   const el=document.createElement('div');el.className='booking';
@@ -74,8 +84,17 @@ async function loadBookings(){
  }
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function updateStatus(id,status){const {error}=await db.from('bookings').update({status}).eq('id',id);if(error)alert('Gagal: '+error.message);else loadBookings();}
+async function updateStatus(id,status){
+ if(status==='confirmed'){
+  const current=allBookings.find(x=>String(x.id)===String(id));if(!current)return;
+  const start=current.booking_date,end=current.end_date||start;
+  const {data:conflicts,error:checkError}=await db.from('bookings').select('id,customer_name,booking_date,end_date').eq('status','confirmed').neq('id',id).lte('booking_date',end).gte('end_date',start);
+  if(checkError){alert('Tidak bisa memeriksa bentrok jadwal: '+checkError.message);return}
+  if(conflicts&&conflicts.length){alert('Jadwal bentrok dengan booking yang sudah dikonfirmasi. Periksa kalender sebelum mengonfirmasi.');return}
+ }
+ const {error}=await db.from('bookings').update({status}).eq('id',id);if(error)alert('Gagal: '+error.message);else loadBookings();
+}
 $('loginForm').onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){showMsg('adminMessage','Login gagal: '+error.message);return}if(data.user.email!=='jasadriverwaru@gmail.com'){await db.auth.signOut();showMsg('adminMessage','Akun ini bukan admin Jasa Driver Waru.');return}$('adminArea').classList.remove('hidden');$('loginForm').classList.add('hidden');$('adminMessage').classList.add('hidden');loadBookings();};
 $('logout').onclick=async()=>{await db.auth.signOut();$('adminArea').classList.add('hidden');$('loginForm').classList.remove('hidden')};
-$('refresh').onclick=loadBookings;
+$('refresh').onclick=loadBookings;$('prevMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
 </script></body></html>
