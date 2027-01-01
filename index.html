@@ -27,7 +27,7 @@ h2{font-size:18px;margin:0 0 8px}.notice{padding:12px;border-radius:10px;backgro
 <form id="bookingForm">
 <label>Jenis layanan</label><select id="service" required><option value="driver_only">Driver saja — mobil pelanggan</option><option value="driver_car">Driver + mobil — rental rekanan</option></select>
 <div class="grid"><div><label>Nama pelanggan</label><input id="customer" required maxlength="100" autocomplete="name"></div><div><label>Nomor WhatsApp</label><input id="phone" required inputmode="tel" maxlength="25" placeholder="08xxxxxxxxxx"></div>
-<div><label>Tanggal perjalanan</label><input id="date" type="date" required></div><div><label>Jumlah penumpang</label><input id="pax" type="number" min="1" max="30" value="1" required></div>
+<div><label>Tanggal mulai perjalanan</label><input id="date" type="date" required></div><div><label>Tanggal selesai perjalanan</label><input id="endDate" type="date" required></div><div><label>Jam penjemputan</label><input id="pickupTime" type="time" required></div><div><label>Jumlah penumpang</label><input id="pax" type="number" min="1" max="30" value="1" required></div>
 <div><label>Tujuan perjalanan</label><input id="destination" required maxlength="200" placeholder="Contoh: Surabaya – Malang"></div><div id="vehicleWrap"><label>Mobil yang diinginkan</label><select id="vehicle"><option value="">Belum ditentukan</option><option>Avanza</option><option>Innova Reborn</option><option>Hiace Commuter</option><option>Hiace Premio</option><option>Lainnya / konsultasi</option></select></div></div>
 <label>Catatan tambahan</label><textarea id="notes" maxlength="1000" placeholder="Jam penjemputan, durasi, dan kebutuhan lainnya"></textarea>
 <p><button type="submit" id="submitBooking">Kirim permintaan booking</button></p><div id="bookingMessage" class="notice hidden"></div>
@@ -51,7 +51,7 @@ $('service').onchange=()=>{$('vehicleWrap').style.display=$('service').value==='
 $('service').onchange();
 $('bookingForm').onsubmit=async e=>{
  e.preventDefault();$('submitBooking').disabled=true;
- const payload={customer_name:$('customer').value.trim(),customer_phone:$('phone').value.trim(),service_type:$('service').value,booking_date:$('date').value,destination:$('destination').value.trim(),passenger_count:Number($('pax').value),requested_vehicle:$('service').value==='driver_car'?$('vehicle').value:null,notes:$('notes').value.trim()||null,status:'pending'};
+ const payload={customer_name:$('customer').value.trim(),customer_phone:$('phone').value.trim(),service_type:$('service').value,booking_date:$('date').value,end_date:$('endDate').value,pickup_time:$('pickupTime').value,destination:$('destination').value.trim(),passenger_count:Number($('pax').value),requested_vehicle:$('service').value==='driver_car'?$('vehicle').value:null,notes:$('notes').value.trim()||null,status:'pending'};
  const {error}=await db.from('bookings').insert(payload);
  $('submitBooking').disabled=false;
  if(error){showMsg('bookingMessage','Belum berhasil mengirim booking: '+error.message);return}
@@ -65,7 +65,7 @@ async function loadBookings(){
  for(const b of data){
   const el=document.createElement('div');el.className='booking';
   const status=b.status==='confirmed'?'Dikonfirmasi':b.status==='pending'?'Menunggu':b.status==='rejected'?'Ditolak':'Dibatalkan';
-  el.innerHTML=`<div class="row"><strong>${escapeHtml(b.customer_name)}</strong><span class="status ${b.status}">${status}</span></div><p>${escapeHtml(b.destination)} · ${escapeHtml(b.booking_date)}</p><p class="muted">${b.service_type==='driver_only'?'Driver saja':'Driver + mobil'} · ${escapeHtml(b.customer_phone)} · ${b.passenger_count} penumpang</p><p class="muted">${escapeHtml(b.requested_vehicle||'')}</p><p>${escapeHtml(b.notes||'')}</p>`;
+  el.innerHTML=`<div class="row"><strong>${escapeHtml(b.customer_name)}</strong><span class="status ${b.status}">${status}</span></div><p>${escapeHtml(b.destination)} · ${escapeHtml(b.booking_date)} s/d ${escapeHtml(b.end_date||b.booking_date)} · Jemput ${escapeHtml(b.pickup_time||'-')}</p><p class="muted">${b.service_type==='driver_only'?'Driver saja':'Driver + mobil'} · ${escapeHtml(b.customer_phone)} · ${b.passenger_count} penumpang</p><p class="muted">${escapeHtml(b.requested_vehicle||'')}</p><p>${escapeHtml(b.notes||'')}</p>`;
   if(b.status==='pending'){
    const yes=document.createElement('button');yes.textContent='Konfirmasi / Kunci jadwal';yes.onclick=()=>updateStatus(b.id,'confirmed');
    const no=document.createElement('button');no.textContent='Tolak';no.className='danger';no.style.marginLeft='8px';no.onclick=()=>updateStatus(b.id,'rejected');el.append(yes,no);
