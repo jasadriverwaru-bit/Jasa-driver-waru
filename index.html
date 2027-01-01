@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jasa Driver Waru | Booking</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#172033;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0}header{background:#102f66;color:white;padding:22px 18px}
+.wrap{max-width:980px;margin:auto;padding:18px}h1{font-size:23px;margin:0}header p{margin:6px 0 0;color:#dbe7ff}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}button,.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:650;cursor:pointer;background:#174a96;color:white}
+button.secondary{background:#e7edf7;color:#17345f}button.danger{background:#a52b37}button:disabled{opacity:.55;cursor:not-allowed}
+.card{background:white;border:1px solid #e1e7f0;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 5px 18px #1720330a}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}
+textarea{min-height:75px}.muted{color:#667085;font-size:13px}.hidden{display:none}.status{display:inline-block;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:700;background:#fff0cf;color:#815500}.confirmed{background:#d9f7e6;color:#12633a}.rejected,.cancelled{background:#ffe0e2;color:#91202c}
+.booking{border:1px solid #e1e7f0;border-radius:12px;padding:13px;margin:10px 0}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+h2{font-size:18px;margin:0 0 8px}.notice{padding:12px;border-radius:10px;background:#eef5ff;color:#214c86;font-size:13px;margin:10px 0}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:12px}header{padding:18px 14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>JASA DRIVER WARU</h1><p>Professional Driver & Transportation Booking</p></div></header>
+<main class="wrap">
+<nav><button id="showBooking">Form Booking</button><button id="showAdmin" class="secondary">Login Admin</button></nav>
+<section id="bookingPanel" class="card">
+<h2>Formulir Pemesanan</h2><p class="muted">Permintaan akan masuk ke admin untuk diperiksa. Booking belum dianggap pasti sebelum dikonfirmasi.</p>
+<form id="bookingForm">
+<label>Jenis layanan</label><select id="service" required><option value="driver_only">Driver saja — mobil pelanggan</option><option value="driver_car">Driver + mobil — rental rekanan</option></select>
+<div class="grid"><div><label>Nama pelanggan</label><input id="customer" required maxlength="100" autocomplete="name"></div><div><label>Nomor WhatsApp</label><input id="phone" required inputmode="tel" maxlength="25" placeholder="08xxxxxxxxxx"></div>
+<div><label>Tanggal perjalanan</label><input id="date" type="date" required></div><div><label>Jumlah penumpang</label><input id="pax" type="number" min="1" max="30" value="1" required></div>
+<div><label>Tujuan perjalanan</label><input id="destination" required maxlength="200" placeholder="Contoh: Surabaya – Malang"></div><div id="vehicleWrap"><label>Mobil yang diinginkan</label><select id="vehicle"><option value="">Belum ditentukan</option><option>Avanza</option><option>Innova Reborn</option><option>Hiace Commuter</option><option>Hiace Premio</option><option>Lainnya / konsultasi</option></select></div></div>
+<label>Catatan tambahan</label><textarea id="notes" maxlength="1000" placeholder="Jam penjemputan, durasi, dan kebutuhan lainnya"></textarea>
+<p><button type="submit" id="submitBooking">Kirim permintaan booking</button></p><div id="bookingMessage" class="notice hidden"></div>
+</form></section>
+<section id="adminPanel" class="card hidden"><h2>Login Admin</h2><p class="muted">Masuk menggunakan akun admin yang dibuat di Supabase.</p>
+<form id="loginForm"><label>Email admin</label><input id="email" type="email" required value="jasadriverwaru@gmail.com"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><p><button type="submit">Masuk</button></p></form>
+<div id="adminArea" class="hidden"><div class="row"><h2>Daftar Booking</h2><button id="logout" class="secondary">Keluar</button></div><button id="refresh" class="secondary">Muat ulang</button><div id="bookings"></div></div><div id="adminMessage" class="notice hidden"></div>
+</section>
+<footer class="muted" style="text-align:center;padding:18px">Jasa Driver Waru · Booking menunggu konfirmasi admin.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://jnrxctnlrxcdudbaovvq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wEP1j6k6FoY2RYy2p43UPg_pwNbV-Te";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const showMsg = (id,msg)=>{$(id).textContent=msg;$(id).classList.remove('hidden')};
+$('showBooking').onclick=()=>{$('bookingPanel').classList.remove('hidden');$('adminPanel').classList.add('hidden')};
+$('showAdmin').onclick=()=>{$('adminPanel').classList.remove('hidden');$('bookingPanel').classList.add('hidden')};
+$('service').onchange=()=>{$('vehicleWrap').style.display=$('service').value==='driver_car'?'block':'none'};
+$('service').onchange();
+$('bookingForm').onsubmit=async e=>{
+ e.preventDefault();$('submitBooking').disabled=true;
+ const payload={customer_name:$('customer').value.trim(),customer_phone:$('phone').value.trim(),service_type:$('service').value,booking_date:$('date').value,destination:$('destination').value.trim(),passenger_count:Number($('pax').value),requested_vehicle:$('service').value==='driver_car'?$('vehicle').value:null,notes:$('notes').value.trim()||null,status:'pending'};
+ const {error}=await db.from('bookings').insert(payload);
+ $('submitBooking').disabled=false;
+ if(error){showMsg('bookingMessage','Belum berhasil mengirim booking: '+error.message);return}
+ $('bookingForm').reset();$('service').onchange();showMsg('bookingMessage','Permintaan berhasil dikirim. Admin akan menghubungi Anda untuk konfirmasi.');
+};
+async function loadBookings(){
+ const {data,error}=await db.from('bookings').select('*').order('booking_date',{ascending:true});
+ if(error){showMsg('adminMessage','Gagal memuat booking: '+error.message);return}
+ $('bookings').innerHTML='';
+ if(!data.length){$('bookings').textContent='Belum ada booking.';return}
+ for(const b of data){
+  const el=document.createElement('div');el.className='booking';
+  const status=b.status==='confirmed'?'Dikonfirmasi':b.status==='pending'?'Menunggu':b.status==='rejected'?'Ditolak':'Dibatalkan';
+  el.innerHTML=`<div class="row"><strong>${escapeHtml(b.customer_name)}</strong><span class="status ${b.status}">${status}</span></div><p>${escapeHtml(b.destination)} · ${escapeHtml(b.booking_date)}</p><p class="muted">${b.service_type==='driver_only'?'Driver saja':'Driver + mobil'} · ${escapeHtml(b.customer_phone)} · ${b.passenger_count} penumpang</p><p class="muted">${escapeHtml(b.requested_vehicle||'')}</p><p>${escapeHtml(b.notes||'')}</p>`;
+  if(b.status==='pending'){
+   const yes=document.createElement('button');yes.textContent='Konfirmasi / Kunci jadwal';yes.onclick=()=>updateStatus(b.id,'confirmed');
+   const no=document.createElement('button');no.textContent='Tolak';no.className='danger';no.style.marginLeft='8px';no.onclick=()=>updateStatus(b.id,'rejected');el.append(yes,no);
+  }
+  $('bookings').append(el);
+ }
+}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function updateStatus(id,status){const {error}=await db.from('bookings').update({status}).eq('id',id);if(error)alert('Gagal: '+error.message);else loadBookings();}
+$('loginForm').onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){showMsg('adminMessage','Login gagal: '+error.message);return}if(data.user.email!=='jasadriverwaru@gmail.com'){await db.auth.signOut();showMsg('adminMessage','Akun ini bukan admin Jasa Driver Waru.');return}$('adminArea').classList.remove('hidden');$('loginForm').classList.add('hidden');$('adminMessage').classList.add('hidden');loadBookings();};
+$('logout').onclick=async()=>{await db.auth.signOut();$('adminArea').classList.add('hidden');$('loginForm').classList.remove('hidden')};
+$('refresh').onclick=loadBookings;
+</script></body></html>
